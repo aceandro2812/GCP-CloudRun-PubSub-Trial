@@ -1,0 +1,26 @@
+[
+  {
+    "name": "filename",
+    "type": "STRING",
+    "mode": "REQUIRED",
+    "description": "Name of the processed file"
+  },
+  {
+    "name": "date",
+    "type": "TIMESTAMP",
+    "mode": "REQUIRED",
+    "description": "Processing timestamp"
+  },
+  {
+    "name": "tags",
+    "type": "STRING",
+    "mode": "REPEATED",
+    "description": "Extracted OCR-based keyword tags"
+  },
+  {
+    "name": "word_count",
+    "type": "INTEGER",
+    "mode": "REQUIRED",
+    "description": "Number of words in the text document"
+  }
+]

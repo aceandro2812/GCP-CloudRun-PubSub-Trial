@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document Processing Pipeline Dashboard</title>
+    <!-- Modern Google Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-glow: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%);
+            --accent-blue: #38bdf8;
+            --accent-purple: #818cf8;
+            --table-hover: rgba(56, 189, 248, 0.05);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(129, 140, 248, 0.15) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.5rem;
+            border-bottom: 1px solid var(--card-border);
+            padding-bottom: 1.5rem;
+        }
+
+        .logo-section h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: var(--accent-glow);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-section p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-top: 0.25rem;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            color: #34d399;
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #10b981;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #10b981;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.9); opacity: 0.8; }
+            50% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(0.9); opacity: 0.8; }
+        }
+
+        /* Stats Cards grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(16px);
+            border-radius: 16px;
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(56, 189, 248, 0.3);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--accent-glow);
+            opacity: 0.8;
+        }
+
+        .stat-card h3 {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-card .value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin: 0.5rem 0 0.25rem 0;
+            color: var(--text-primary);
+        }
+
+        /* Filter bar */
+        .filter-section {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(16px);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .filter-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .tag-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .filter-tag {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--card-border);
+            color: var(--text-secondary);
+            padding: 0.4rem 0.9rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .filter-tag:hover {
+            background: rgba(56, 189, 248, 0.1);
+            color: var(--accent-blue);
+            border-color: rgba(56, 189, 248, 0.3);
+        }
+
+        .filter-tag.active {
+            background: var(--accent-glow);
+            color: #ffffff;
+            border-color: transparent;
+            box-shadow: 0 4px 12px rgba(129, 140, 248, 0.3);
+        }
+
+        /* Document Table Card */
+        .table-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(16px);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            background: rgba(15, 23, 42, 0.6);
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 1.1rem 1.5rem;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        td {
+            padding: 1.1rem 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            font-size: 0.95rem;
+            color: var(--text-primary);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr {
+            transition: background-color 0.2s ease;
+        }
+
+        tr:hover td {
+            background-color: var(--table-hover);
+        }
+
+        .doc-name {
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .doc-date {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .badge-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.3rem;
+        }
+
+        .doc-tag {
+            background: rgba(56, 189, 248, 0.1);
+            color: var(--accent-blue);
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .no-data {
+            padding: 3rem;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        .refresh-btn {
+            background: transparent;
+            border: 1px solid var(--card-border);
+            color: var(--text-primary);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .refresh-btn:hover {
+            border-color: var(--accent-blue);
+            color: var(--accent-blue);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+            body {
+                padding: 1rem 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo-section">
+                <h1>Document Processing Pipeline</h1>
+                <p>OCR Metadata ingestion & streaming monitoring</p>
+            </div>
+            <div style="display: flex; gap: 0.75rem; align-items: center;">
+                <button class="refresh-btn" onclick="fetchDocuments()">Refresh Data</button>
+                <div class="status-badge">
+                    <div class="status-dot"></div>
+                    Active
+                </div>
+            </div>
+        </header>
+
+        <!-- Metrics Overview -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Documents</h3>
+                <div class="value" id="stat-total-docs">-</div>
+            </div>
+            <div class="stat-card">
+                <h3>Total Word Count</h3>
+                <div class="value" id="stat-total-words">-</div>
+            </div>
+            <div class="stat-card">
+                <h3>Unique Tags</h3>
+                <div class="value" id="stat-unique-tags">-</div>
+            </div>
+        </div>
+
+        <!-- Tag Filters -->
+        <div class="filter-section">
+            <div class="filter-title">Filter by Tag</div>
+            <div class="tag-filters" id="tag-filters-container">
+                <button class="filter-tag active" data-tag="all" onclick="filterByTag('all')">All Documents</button>
+            </div>
+        </div>
+
+        <!-- Document Table -->
+        <div class="table-card">
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Filename</th>
+                            <th>Upload / Processed Date</th>
+                            <th>Tags</th>
+                            <th>Word Count</th>
+                        </tr>
+                    </thead>
+                    <tbody id="documents-table-body">
+                        <tr>
+                            <td colspan="4" class="no-data">Loading pipeline records...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let allDocuments = [];
+        let activeTag = 'all';
+
+        async function fetchDocuments() {
+            try {
+                const response = await fetch('/api/documents');
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                const data = await response.json();
+                allDocuments = data.documents || [];
+                
+                updateStats(allDocuments);
+                populateTagFilters(allDocuments);
+                renderTable(allDocuments);
+            } catch (error) {
+                console.error('Error fetching documents:', error);
+                document.getElementById('documents-table-body').innerHTML = `
+                    <tr>
+                        <td colspan="4" class="no-data" style="color: #ef4444;">
+                            Failed to load records from BigQuery. Ensure GCP credentials and table exists.
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+
+        function updateStats(docs) {
+            document.getElementById('stat-total-docs').textContent = docs.length;
+            
+            const totalWords = docs.reduce((acc, doc) => acc + (doc.word_count || 0), 0);
+            document.getElementById('stat-total-words').textContent = totalWords.toLocaleString();
+
+            const uniqueTags = new Set();
+            docs.forEach(doc => {
+                if (Array.isArray(doc.tags)) {
+                    doc.tags.forEach(t => uniqueTags.add(t));
+                }
+            });
+            document.getElementById('stat-unique-tags').textContent = uniqueTags.size;
+        }
+
+        function populateTagFilters(docs) {
+            const container = document.getElementById('tag-filters-container');
+            
+            // Collect unique tags
+            const uniqueTags = new Set();
+            docs.forEach(doc => {
+                if (Array.isArray(doc.tags)) {
+                    doc.tags.forEach(t => uniqueTags.add(t));
+                }
+            });
+
+            // Keep 'all' filter but remove other tags to rebuild list
+            container.innerHTML = `<button class="filter-tag ${activeTag === 'all' ? 'active' : ''}" data-tag="all" onclick="filterByTag('all')">All Documents</button>`;
+            
+            Array.from(uniqueTags).sort().forEach(tag => {
+                const button = document.createElement('button');
+                button.className = `filter-tag ${activeTag === tag ? 'active' : ''}`;
+                button.textContent = tag.toUpperCase();
+                button.setAttribute('data-tag', tag);
+                button.onclick = () => filterByTag(tag);
+                container.appendChild(button);
+            });
+        }
+
+        function filterByTag(tag) {
+            activeTag = tag;
+            
+            // Update filter buttons state
+            const buttons = document.querySelectorAll('.filter-tag');
+            buttons.forEach(btn => {
+                if (btn.getAttribute('data-tag') === tag) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+
+            // Re-render table
+            renderTable(allDocuments);
+        }
+
+        function renderTable(docs) {
+            const tbody = document.getElementById('documents-table-body');
+            
+            // Filter list based on active tag
+            const filtered = activeTag === 'all' 
+                ? docs 
+                : docs.filter(doc => Array.isArray(doc.tags) && doc.tags.includes(activeTag));
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="no-data">No documents found matching the filter criteria.</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(doc => {
+                const dateStr = doc.date ? new Date(doc.date).toLocaleString() : 'N/A';
+                const tagBadges = Array.isArray(doc.tags) 
+                    ? doc.tags.map(t => `<span class="doc-tag">${t}</span>`).join('')
+                    : '';
+                
+                return `
+                    <tr>
+                        <td class="doc-name">${escapeHtml(doc.filename)}</td>
+                        <td class="doc-date">${dateStr}</td>
+                        <td><div class="badge-list">${tagBadges}</div></td>
+                        <td>${(doc.word_count || 0).toLocaleString()}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function escapeHtml(text) {
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // Fetch on load
+        window.addEventListener('DOMContentLoaded', fetchDocuments);
+    </script>
+</body>
+</html>
